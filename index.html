@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Suministros de Refrigerio — Akapol</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#f2f2f2;--card:#fff;--br:#ddd;--tx:#1a1a1a;--mu:#777;--ac:#d85a30;--gn:#2e9e50;--s1:#fafafa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--tx);font-family:'Inter',sans-serif;font-size:15px;min-height:100vh;}
+.hdr{background:var(--ac);color:#fff;padding:16px 20px 14px;text-align:center;position:relative;}
+.hdr .ey{font-size:10px;letter-spacing:.15em;text-transform:uppercase;opacity:.75;margin-bottom:4px;}
+.hdr h1{font-size:20px;font-weight:800;}
+.hdr p{font-size:12px;opacity:.7;margin-top:2px;}
+/* STEPS */
+.step{display:none;padding:18px 16px;padding-bottom:100px;}
+.step.on{display:block;}
+.slbl{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;margin-top:18px;}
+.slbl:first-child{margin-top:0;}
+/* SELECT */
+.sel-field{width:100%;padding:13px 14px;border:1.5px solid var(--br);border-radius:10px;font-size:15px;font-family:'Inter',sans-serif;background:var(--card);color:var(--tx);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+.sel-field:focus{outline:none;border-color:var(--ac);}
+.sel-field:disabled{opacity:.45;background:#f5f5f5;}
+/* DATE */
+.date-field{width:100%;padding:13px 14px;border:1.5px solid var(--br);border-radius:10px;font-size:15px;font-family:'Inter',sans-serif;background:var(--card);color:var(--tx);color-scheme:light;}
+.date-field:focus{outline:none;border-color:var(--ac);}
+/* ITEMS */
+.cat-title{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--br);}
+.item{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1.5px solid var(--br);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;}
+.item.sel{border-color:var(--ac);background:#fff5f2;}
+.item-check{width:24px;height:24px;border-radius:6px;border:2px solid var(--br);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px;}
+.item.sel .item-check{background:var(--ac);border-color:var(--ac);color:#fff;}
+.item-nom{font-size:13px;font-weight:500;flex:1;line-height:1.4;}
+.item-qty{display:none;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #f0e8e4;}
+.item.sel .item-qty{display:flex;}
+.qty-btn{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--br);background:var(--s1);font-size:20px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qty-btn:active{background:#eee;}
+.qty-val{font-size:17px;font-weight:700;min-width:28px;text-align:center;}
+.qty-lbl{font-size:12px;color:var(--mu);}
+/* CONFIRM */
+.conf-box{background:var(--ac);color:#fff;border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.conf-box .nom{font-size:15px;font-weight:700;}
+.conf-box .sub{font-size:12px;opacity:.82;margin-top:3px;line-height:1.6;}
+.conf-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--br);font-size:14px;}
+.conf-item:last-child{border-bottom:none;}
+.conf-qty{font-weight:800;color:var(--ac);font-size:15px;}
+.obs-inp{width:100%;background:var(--s1);border:1.5px solid var(--br);border-radius:10px;padding:12px;font-family:'Inter',sans-serif;font-size:14px;color:var(--tx);resize:none;margin-top:12px;}
+.obs-inp:focus{outline:none;border-color:var(--ac);}
+/* SUCCESS */
+.success{text-align:center;padding:48px 20px 20px;}
+.success .ic{font-size:72px;margin-bottom:14px;}
+.success h2{font-size:24px;font-weight:800;color:var(--gn);margin-bottom:6px;}
+.success p{font-size:14px;color:var(--mu);margin-bottom:20px;}
+.success .det{background:var(--card);border:1px solid var(--br);border-radius:10px;padding:14px;text-align:left;font-size:13px;margin-bottom:20px;}
+.nuevo-btn{background:var(--ac);color:#fff;border:none;border-radius:10px;padding:14px 32px;font-size:15px;font-weight:700;cursor:pointer;}
+/* BOTTOM */
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--br);padding:12px 16px;display:flex;gap:8px;align-items:center;}
+.btn{flex:1;background:var(--ac);color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+.btn:disabled{opacity:.35;}
+.btn:active:not(:disabled){opacity:.85;}
+.btn-ghost{background:none;border:1.5px solid var(--br);color:var(--mu);border-radius:10px;padding:14px;font-size:14px;font-weight:600;cursor:pointer;}
+.cnt{font-size:12px;color:var(--mu);white-space:nowrap;}
+/* REPORTE */
+#repScreen{display:none;position:fixed;inset:0;overflow-y:auto;z-index:200;background:var(--bg);}
+.rep-hdr{background:var(--ac);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;}
+.rep-hdr h2{font-size:16px;font-weight:800;}
+.rep-btns{display:flex;gap:6px;}
+.rep-btn{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;}
+.fil-bar{padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--br);}
+.fil-sel{background:var(--s1);border:1px solid var(--br);border-radius:8px;color:var(--tx);font-family:'Inter',sans-serif;font-size:12px;padding:7px 10px;flex:1;min-width:130px;}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 16px;}
+.kpi{background:var(--card);border:1px solid var(--br);border-radius:8px;padding:10px;text-align:center;}
+.kpi .kv{font-size:22px;font-weight:800;color:var(--ac);}
+.kpi .kl{font-size:10px;color:var(--mu);text-transform:uppercase;}
+.vista-btns{display:flex;padding:0 16px 8px;gap:8px;}
+.vbtn{flex:1;padding:8px;border:1.5px solid var(--br);border-radius:8px;background:var(--card);font-size:12px;font-weight:600;cursor:pointer;color:var(--mu);}
+.vbtn.on{border-color:var(--ac);color:var(--ac);background:#fff5f2;}
+.ped-card{background:var(--card);border:1px solid var(--br);border-radius:10px;margin:0 16px 10px;padding:14px;}
+.ped-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.ped-nom{font-size:14px;font-weight:700;}
+.ped-sub{font-size:11px;color:var(--mu);margin-top:2px;}
+.ped-hora{font-size:11px;color:var(--mu);text-align:right;}
+.ped-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--bg);}
+.ped-row:last-child{border-bottom:none;}
+.ped-qty{font-weight:700;color:var(--ac);}
+.ped-obs{font-size:12px;color:var(--mu);margin-top:8px;font-style:italic;}
+.empty-rep{text-align:center;padding:60px 20px;color:var(--mu);}
+.empty-rep .ic{font-size:48px;margin-bottom:10px;}
+/* STOCK */
+.stock-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px;}
+.stock-card{background:var(--card);border:1.5px solid var(--br);border-radius:10px;padding:12px 14px;}
+.stock-card.alerta{border-color:#e8a020;background:#fffbf0;}
+.stock-card.critico{border-color:#e05050;background:#fff5f5;}
+.stock-nom{font-size:12px;font-weight:600;color:var(--tx);margin-bottom:6px;line-height:1.3;}
+.stock-qty{font-size:28px;font-weight:800;color:var(--tx);line-height:1;}
+.stock-unit{font-size:11px;color:var(--mu);}
+.stock-min{font-size:10px;color:var(--mu);margin-top:4px;}
+.stock-badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;margin-top:4px;}
+.stock-ok{background:#e8f5e9;color:#2e7d32;}
+.stock-warn{background:#fff8e1;color:#e65100;}
+.stock-low{background:#ffebee;color:#c62828;}
+.mov-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bg);font-size:13px;}
+.mov-row:last-child{border-bottom:none;}
+.mov-entrada{color:var(--gn);font-weight:700;}
+.mov-salida{color:var(--rd);font-weight:700;}
+.stock-actions{display:flex;gap:6px;padding:0 16px 10px;flex-wrap:wrap;}
+.stock-btn{background:var(--card);border:1.5px solid var(--br);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+.stock-btn.primary{background:var(--ac);color:#fff;border-color:var(--ac);}
+</style>
+</head>
+<body>
+
+<div class="hdr" id="mainHdr">
+  <div class="ey">Akapol · Suministros de Refrigerio</div>
+  <h1>Pedido de Suministros</h1>
+  <p id="hdrSub">Completá el formulario para hacer tu pedido</p>
+  <button onclick="pedirPin()" style="position:absolute;top:12px;right:14px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif">📊 Panel</button>
+</div>
+
+<!-- PASO 1: FECHA + FICHA -->
+<div class="step on" id="step1">
+  <div class="slbl">Fecha del pedido</div>
+  <input type="date" id="selFecha" class="date-field" oninput="checkReady()">
+
+  <div class="slbl">Número de ficha</div>
+  <div style="position:relative">
+    <input type="text" id="inputFicha" class="date-field" placeholder="Ej: ZZ01722" oninput="onFichaInput()" onblur="hideSugg()" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;width:100%">
+    <div id="fichaSugg" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--ac);border-top:none;border-radius:0 0 10px 10px;z-index:50;max-height:220px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.12)"></div>
+  </div>
+
+  <div id="fichaResult" style="display:none;margin-top:10px;background:#fff;border:1.5px solid var(--br);border-radius:10px;padding:14px 16px">
+    <div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Persona encontrada</div>
+    <div id="fichanom" style="font-size:17px;font-weight:800;color:var(--tx)">—</div>
+    <div id="fichasec" style="font-size:13px;color:var(--mu);margin-top:3px">—</div>
+  </div>
+  <div id="fichaError" style="display:none;margin-top:10px;background:#fff5f5;border:1.5px solid #e05050;border-radius:10px;padding:12px 16px;font-size:13px;color:#c62828">
+    ⚠️ No se encontró ninguna persona con esa ficha.
+  </div>
+</div>
+
+<!-- PASO 2: ITEMS -->
+<div class="step" id="step2" style="padding-bottom:90px">
+  <div class="slbl" id="step2Title" style="margin-top:0">Seleccioná lo que necesitás</div>
+  <div id="itemsList"></div>
+
+  <div class="cat-title">✏️ Otros</div>
+  <div class="item" id="itemOtros" onclick="toggleOtros()" style="flex-direction:column;align-items:stretch">
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div class="item-check" id="checkOtros"></div>
+      <div class="item-nom">Otros suministros (especificá qué necesitás)</div>
+    </div>
+    <div id="otrosInputWrap" style="display:none;margin-top:10px">
+      <textarea id="otrosInput" class="obs-inp" rows="3" placeholder="Ej: 2 bidones de agua, 5 paquetes de servilletas..." oninput="onOtrosInput()" onclick="event.stopPropagation()" style="margin-top:0"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- PASO 3: CONFIRMAR -->
+<div class="step" id="step3" style="padding-bottom:100px">
+  <div class="slbl" style="margin-top:0">Confirmá tu pedido</div>
+  <div class="conf-box">
+    <div class="nom" id="confNom">—</div>
+    <div class="sub" id="confSub">—</div>
+  </div>
+  <div id="confItems"></div>
+  <textarea class="obs-inp" id="obsField" rows="3" placeholder="Observaciones (opcional)..."></textarea>
+</div>
+
+<!-- PASO 4: ÉXITO -->
+<div class="step" id="step4">
+  <div class="success">
+    <div class="ic">✅</div>
+    <h2>¡Pedido enviado!</h2>
+    <p id="succMsg"></p>
+    <div class="det" id="succDet"></div>
+    <button class="nuevo-btn" onclick="goStep(1)">Hacer otro pedido</button>
+  </div>
+</div>
+
+<div class="bottom" id="bottomBar" style="display:none">
+  <button class="btn-ghost" id="btnBack" onclick="goBack()" style="display:none">← Atrás</button>
+  <span class="cnt" id="selCnt"></span>
+  <button class="btn" id="btnNext" onclick="goNext()" disabled>Continuar →</button>
+</div>
+
+<!-- REPORTE -->
+<div id="repScreen">
+  <div class="rep-hdr">
+    <div>
+      <div style="font-size:10px;opacity:.7;margin-bottom:2px">Panel · Registro de pedidos</div>
+      <h2>Suministros entregados</h2>
+    </div>
+    <div class="rep-btns">
+      <button class="rep-btn" onclick="expExcel()">⬇ Excel</button>
+      <button class="rep-btn" onclick="clearPedidos()">🗑</button>
+      <button class="rep-btn" onclick="cerrarRep()">✕ Cerrar</button>
+    </div>
+  </div>
+  <div class="fil-bar">
+    <input type="date" id="fFecha" onchange="renderRep()" class="fil-sel" style="flex:0 0 140px">
+    <select id="fSector" onchange="renderRep()" class="fil-sel"><option value="">Todos los sectores</option></select>
+    <select id="fPersona" onchange="renderRep()" class="fil-sel"><option value="">Todo el personal</option></select>
+  </div>
+  <div class="kpis" id="repKpis"></div>
+  <div class="vista-btns">
+    <button class="vbtn on" id="vb0" onclick="setVista(0)">📋 Por pedido</button>
+    <button class="vbtn"    id="vb1" onclick="setVista(1)">📦 Por ítem</button>
+    <button class="vbtn"    id="vb2" onclick="setVista(2)">👤 Por persona</button>
+    <button class="vbtn"    id="vb3" onclick="setVista(3)">📦 Stock</button>
+  </div>
+  <div id="repBody"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+var PERSONAL = [{"leg": "ZZ03116", "ini": "GIJ", "ap": "JEREZ", "nom": "GUIDO IVAN", "sector": "RL221110 TEJOS", "rl": "RL221110 TEJOS"}, {"leg": "ZZ01722", "ini": "HFA", "ap": "ACUÑA", "nom": "HORACIO FELIX", "sector": "RL221110 TEJOS", "rl": "RL221110 TEJOS"}, {"leg": "ZZ02720", "ini": "IMG", "ap": "GERBER", "nom": "IGNACIO MATIAS", "sector": "RL221110 TEJOS", "rl": "RL221110 TEJOS"}, {"leg": "ZZ02884", "ini": "MAD", "ap": "DIAZ", "nom": "MIGUEL ADRIAN", "sector": "RL221110 TEJOS", "rl": "RL221110 TEJOS"}, {"leg": "ZZ02268", "ini": "UAS", "ap": "SAAVEDRA", "nom": "JUAN", "sector": "RL221110 TEJOS", "rl": "RL221110 TEJOS"}, {"leg": "ZZ01721", "ini": "AFK", "ap": "KALBIN", "nom": "ALCIDES FABIAN", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01036", "ini": "AFM", "ap": "MARCHESSE", "nom": "ADRIAN FABIO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02865", "ini": "AIG", "ap": "GUY", "nom": "ALAN IVAN", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01960", "ini": "AOA", "ap": "AGUIRREZ", "nom": "ALBERTO OSCAR", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01950", "ini": "CBM", "ap": "MARTINEZ", "nom": "CARLOS ALBERTO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02324", "ini": "CDM", "ap": "MARTINEZ", "nom": "RICARDO DANIEL", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02271", "ini": "CFM", "ap": "MAZUR", "nom": "CESAR FERNANDO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02780", "ini": "CJB", "ap": "BARBOSA", "nom": "CRISTIAN JULIO MARIANO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01958", "ini": "CMB", "ap": "BROQUE", "nom": "CEFERINO MELCHOR", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ00887", "ini": "COL", "ap": "LEIVA", "nom": "CARLOS ROBERTO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01988", "ini": "CRA", "ap": "ARGÜELLO", "nom": "CELSO RENE", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02335", "ini": "CRV", "ap": "VERON", "nom": "CARLOS RUBEN", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02827", "ini": "EIE", "ap": "ESCALANTE", "nom": "ELISEO ISAAC", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02864", "ini": "EMG", "ap": "GODOY", "nom": "EMILIANO RICARDO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02035", "ini": "EMV", "ap": "VERON", "nom": "MAXIMILIANO MARTIN", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02889", "ini": "FEJ", "ap": "FERREYRA", "nom": "JORGE ANDRES", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01042", "ini": "FMC", "ap": "CASTILLO", "nom": "FRANCISCO MIGUEL", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01730", "ini": "GAJ", "ap": "JARDON", "nom": "GERARDO ANDRES", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01949", "ini": "HAM", "ap": "MENDOZA", "nom": "HUGO ALBERTO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01980", "ini": "HEA", "ap": "ALMADA", "nom": "HECTOR", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02719", "ini": "HJL", "ap": "LEONE", "nom": "HERNAN JAVIER", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01971", "ini": "JCD", "ap": "DIAZ", "nom": "JORGE CLAUDIO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02387", "ini": "JEC", "ap": "CARDENIA", "nom": "JORGE ELISEO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01227", "ini": "JFG", "ap": "GODOY", "nom": "JOSE FORTUNATO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02414", "ini": "JGA", "ap": "ALEGRE", "nom": "JULIO GASTON", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01977", "ini": "JLB", "ap": "BARRIOS", "nom": "JOSE LUIS", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ00169", "ini": "LLB", "ap": "BALLERINI", "nom": "LUIS ALBERTO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ03106", "ini": "LNC", "ap": "COLMAN", "nom": "LEONARDO NICOLAS", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01555", "ini": "LOC", "ap": "CERRI", "nom": "LEONARDO RODOLFO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02639", "ini": "MEN", "ap": "NEGRONI", "nom": "MAURO EZEQUIEL", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02383", "ini": "MJH", "ap": "HERRERA", "nom": "MARCELO JULIAN", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02580", "ini": "MLA", "ap": "ALBORNOZ", "nom": "MARTIN LEONARDO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01989", "ini": "MLB", "ap": "BUSTAMANTE", "nom": "MERCEDES LUCINDO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01951", "ini": "NCI", "ap": "IMIDIO", "nom": "NESTOR CECILIO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ03143", "ini": "NES", "ap": "SALTO", "nom": "NICOLAS EZEQUIEL", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02356", "ini": "NRM", "ap": "MIRANDA", "nom": "NELSON RAMON", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02338", "ini": "OOM", "ap": "MACHADO", "nom": "JOSE OMAR", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02874", "ini": "POI", "ap": "PEREZ", "nom": "OSCAR ISMAEL", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01967", "ini": "PRG", "ap": "GOROSITO", "nom": "PEDRO RAMON", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02332", "ini": "PRP", "ap": "PEREZ", "nom": "PABLO RICARDO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02561", "ini": "RDZ", "ap": "MAZARS", "nom": "RICARDO DANIEL", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02397", "ini": "SAD", "ap": "DEMARCO", "nom": "SEBASTIAN ANDRES", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01991", "ini": "SDB", "ap": "BARCALA", "nom": "SANTIAGO DAVID", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02348", "ini": "SEM", "ap": "MENDEZ", "nom": "GASTON EDUARDO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02041", "ini": "TAB", "ap": "BRAVO", "nom": "MATIAS ALBERTO", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ02272", "ini": "VRD", "ap": "DIAZ", "nom": "VICTOR ROGER", "sector": "RL221120 POMOS", "rl": "RL221120 POMOS"}, {"leg": "ZZ01972", "ini": "EAT", "ap": "TAVOLINI", "nom": "ENRIQUE ALEJANDRO", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ02270", "ini": "FEG", "ap": "GIANNOTTI", "nom": "FABIAN ENRIQUE", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ02032", "ini": "FOV", "ap": "VALLORY", "nom": "FLAVIO OSCAR", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ01962", "ini": "GMA", "ap": "GONZALEZ", "nom": "MARIO ALBERTO", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ01998", "ini": "JEM", "ap": "MEMBREDES", "nom": "JUAN EDUARDO", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ02384", "ini": "PSS", "ap": "SORIA", "nom": "PABLO SEBASTIAN", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ02781", "ini": "RFE", "ap": "ENGEL", "nom": "RICARDO FABRICIO", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ02337", "ini": "SAU", "ap": "ULIAMBRE", "nom": "SERGIO ANDRES", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ01713", "ini": "VAF", "ap": "FLEITAS", "nom": "VICTOR ANTONIO", "sector": "Pomos Mantenimiento", "rl": "RL221130 MANT.TEJOS Y POMOS"}, {"leg": "ZZ01954", "ini": "ADF", "ap": "FRENA", "nom": "ALEJANDRO DIEGO", "sector": "Pomos  Jefatura (arriba)", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ01588", "ini": "CWA", "ap": "AGUIRRE", "nom": "WALTER CLAUDIO", "sector": "Pomos  Supervisores (abajo)", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ02636", "ini": "DAB", "ap": "BARREIRO", "nom": "DANIEL ALEJANDRO", "sector": "Pomos Mantenimiento", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ02349", "ini": "EAL", "ap": "LOPEZ", "nom": "CESAR ANIBAL", "sector": "Pomos  Supervisores (abajo)", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ01984", "ini": "ERB", "ap": "BELOQUI", "nom": "EDUARDO RAMON", "sector": "Pomos  Supervisores (abajo)", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ02398", "ini": "GAL", "ap": "LOPEZ", "nom": "GUILLERMO ALEJANDRO", "sector": "Pomos Mantenimiento", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ01955", "ini": "JRR", "ap": "ROMERO", "nom": "JUAN CARLOS", "sector": "Pomos  Supervisores (abajo)", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ02369", "ini": "MAC", "ap": "CHAMORRO", "nom": "MIGUEL ANGEL", "sector": "Pomos  Fundicion", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ02264", "ini": "OAL", "ap": "LEIVA", "nom": "OMAR ALBERTO", "sector": "Pomos Mantenimiento", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ01714", "ini": "RCU", "ap": "ULLMANN", "nom": "ROBERTO CARLOS", "sector": "Pomos  Supervisores (abajo)", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ01945", "ini": "RIR", "ap": "RIOS", "nom": "RUBEN DARIO", "sector": "Pomos  Supervisores (abajo)", "rl": "RL221190 ADM.TEJOS Y POMOS ND"}, {"leg": "ZZ03355", "ini": "DFM", "ap": "MANSILLA", "nom": "DAMIAN FERNANDO", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ02820", "ini": "ELT", "ap": "LEZCANO", "nom": "DIEGO MARTIN", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ00975", "ini": "EVP", "ap": "PARENTI", "nom": "ESTEBAN VICENTE", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ00984", "ini": "GAU", "ap": "UÑATES", "nom": "GUSTAVO ALBERTO", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ02514", "ini": "ICJ", "ap": "IBARGUREN", "nom": "CARLOS JAVIER", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ03166", "ini": "JCI", "ap": "CANDIA", "nom": "CARLOS ALEJANDRO", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ01636", "ini": "JTC", "ap": "CABRERA", "nom": "JORGE ANTONIO", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ02569", "ini": "PDM", "ap": "MODROW", "nom": "PABLO DAMIAN", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ03098", "ini": "RCF", "ap": "FERRARI", "nom": "ROBERTO CARLOS", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ02669", "ini": "ROJ", "ap": "RONDAN", "nom": "OSCAR JESUS", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ02952", "ini": "SMA", "ap": "SEQUEIRA", "nom": "MIGUEL ANTONIO", "sector": "RL221210 FORMULADO", "rl": "RL221210 FORMULADO"}, {"leg": "ZZ02828", "ini": "ABC", "ap": "CABRERA", "nom": "ALFREDO BERNABE", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02799", "ini": "ACI", "ap": "ARIAS", "nom": "CARLINA ISABEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03429", "ini": "AEI", "ap": "AGUIRRE", "nom": "ENRIQUE IGNACIO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02970", "ini": "AJA", "ap": "ALVAREZ", "nom": "JUAN ANDRES", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03411", "ini": "ARY", "ap": "ACOSTA", "nom": "YIRCA MARIEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02489", "ini": "AVP", "ap": "PETRUCCI", "nom": "ANALIA VERONICA", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03416", "ini": "BDB", "ap": "BLANCO", "nom": "DAIANA BELEN", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02518", "ini": "BEA", "ap": "BAZAN", "nom": "EDGARDO ANIBAL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03085", "ini": "BJN", "ap": "BURGOS", "nom": "JONATAN NAHUEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02844", "ini": "BJR", "ap": "BORGES", "nom": "JORGE RICARDO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02917", "ini": "BSC", "ap": "BENITEZ SPRENK", "nom": "CARLA SOLEDAD", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02680", "ini": "CCA", "ap": "CLAVERIA", "nom": "CLAUDIO ANIBAL IGNACIO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02396", "ini": "CHP", "ap": "PIREZ", "nom": "CARLOS HERNAN", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03401", "ini": "CKN", "ap": "CIRCOSTA", "nom": "KARINA NOEMI", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02609", "ini": "CLI", "ap": "IBARRA", "nom": "CRISTIAN LEONEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03422", "ini": "DCA", "ap": "CAMPILLAY", "nom": "DIEGO TOMAS", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02819", "ini": "DDA", "ap": "ABOYO", "nom": "DIEGO ALEJANDRO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02592", "ini": "DMG", "ap": "GHIOZZI", "nom": "DIEGO MARTIN", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03431", "ini": "EAJ", "ap": "JACOB", "nom": "ENRIQUE ALBERTO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02500", "ini": "ECE", "ap": "ESPIL", "nom": "ELISABET CELESTE", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ01277", "ini": "EFL", "ap": "LOPEZ", "nom": "EMILIO FRANCISCO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02528", "ini": "EIL", "ap": "LEGUIZAMO", "nom": "ENRIQUE IGNACIO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02319", "ini": "ENM", "ap": "MEMBREDES", "nom": "EDUARDO NICOLAS", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02302", "ini": "EOJ", "ap": "JAMBRINA", "nom": "EMILIO OSCAR", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03423", "ini": "FJV", "ap": "VELEZ", "nom": "FERNANDO JOAQUIN", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02713", "ini": "FMS", "ap": "SANTILLAN", "nom": "FABIO MARCELO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02792", "ini": "FPE", "ap": "FERNANDEZ", "nom": "PAULA ESTER", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03399", "ini": "GAF", "ap": "FRIAS", "nom": "GUSTAVO ARIEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02545", "ini": "GEZ", "ap": "ZAPATA", "nom": "GUSTAVO EZEQUIEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02855", "ini": "IGV", "ap": "ISLA", "nom": "GLORIA VERONICA", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ01635", "ini": "JAB", "ap": "BENGOCHEA", "nom": "JORGE ALBERTO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ01597", "ini": "JCP", "ap": "PACCIORETTI", "nom": "JUAN CARLOS", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02507", "ini": "JJA", "ap": "ARANDA", "nom": "JUAN JOSE", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ01676", "ini": "JLO", "ap": "OJEDA", "nom": "JORGE LUIS", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ00715", "ini": "JOA", "ap": "ALMIRON", "nom": "JOSE OMAR", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03410", "ini": "JSM", "ap": "JUAREZ", "nom": "SERGIO MATIAS", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02304", "ini": "LFD", "ap": "DAGOSTINO", "nom": "LEONARDO FRANCISCO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02465", "ini": "LGB", "ap": "BARRIOS", "nom": "LEONARDO GASTON", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03110", "ini": "LUC", "ap": "CERIO", "nom": "LUCAS NICOLAS", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03417", "ini": "MMD", "ap": "MAIDANA", "nom": "MARCELO DAMIAN", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02818", "ini": "MNN", "ap": "MENDEZ", "nom": "NORBERTO MANUEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02646", "ini": "MUY", "ap": "YAGUAR", "nom": "MIRTA VANESA", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02605", "ini": "MVM", "ap": "MÜLLER", "nom": "MARIA VICTORIA", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02490", "ini": "OJP", "ap": "PEREZ", "nom": "ORLANDO JAVIER", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02919", "ini": "OMY", "ap": "ORDOÑEZ", "nom": "MARA YANINA", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02515", "ini": "OZM", "ap": "ORTIZ", "nom": "MARINA ANAHI", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02709", "ini": "PDR", "ap": "ROLAISER", "nom": "PEDRO DAVID", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02594", "ini": "PNG", "ap": "GUERRA", "nom": "PABLO NICOLAS", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02895", "ini": "PRD", "ap": "PANIAGUA", "nom": "RODOLFO DANIEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03397", "ini": "PVR", "ap": "PEREYRA", "nom": "VANINA ROSANA", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02852", "ini": "RCR", "ap": "RODRIGUEZ", "nom": "CAROLINA", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ01469", "ini": "REU", "ap": "FUENTES", "nom": "RUBEN ERNESTO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03420", "ini": "RGO", "ap": "GOROSITO", "nom": "RODRIGO DAVID", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03402", "ini": "RMD", "ap": "ROJAS", "nom": "MARCOS DANIEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02510", "ini": "RNW", "ap": "ROSALES", "nom": "NELSON WALTER", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ00927", "ini": "ROM", "ap": "MARTINEZ", "nom": "RENE ROBERTO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02625", "ini": "RSM", "ap": "MONTIEL", "nom": "ROMINA SUSANA", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ00974", "ini": "SAC", "ap": "CENTURION", "nom": "SALVADOR", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03412", "ini": "SAG", "ap": "SANCHEZ", "nom": "AGUSTIN GABINO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03062", "ini": "SCH", "ap": "SILVESTRI", "nom": "CRISTIAN HERNAN", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02973", "ini": "SDJ", "ap": "SANCHEZ", "nom": "DIEGO JOSE", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03427", "ini": "SME", "ap": "SOSA", "nom": "MATIAS EMANUEL", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02705", "ini": "SMP", "ap": "PEREZ", "nom": "SANDRO MARCELO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02888", "ini": "SWD", "ap": "SOSA", "nom": "WALTER DAVID", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02806", "ini": "TJL", "ap": "TEDESCO", "nom": "JORGE LUIS", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02591", "ini": "VBB", "ap": "BEJARANO", "nom": "VICENTE BENJAMIN", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ03069", "ini": "WCF", "ap": "WIEDMANN", "nom": "CRISTIAN FEDERICO", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02823", "ini": "WEF", "ap": "DRAGUN", "nom": "HORACIO SERGIO GASTON", "sector": "RL221220 ENVASADO Y EMPAQUE", "rl": "RL221220 ENVASADO Y EMPAQUE"}, {"leg": "ZZ02513", "ini": "ABA", "ap": "ALBORNOZ", "nom": "ALVARO BRUNO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02295", "ini": "AHM", "ap": "MARECO", "nom": "CARLOS HORACIO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02311", "ini": "AIR", "ap": "ROMERO", "nom": "DAVID ISMAEL", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02393", "ini": "ARS", "ap": "SOLARI", "nom": "ANGEL ROBERTO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02629", "ini": "CGZ", "ap": "ZARZA", "nom": "CLAUDIO GABRIEL", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02370", "ini": "DAS", "ap": "SEQUEIRA", "nom": "DARDO ANTONIO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ03066", "ini": "DFN", "ap": "DOMINGUEZ", "nom": "FERNANDO NICOLAS", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02382", "ini": "DOM", "ap": "MARTINEZ", "nom": "DIEGO OMAR", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02789", "ini": "EGR", "ap": "ESCUDERO", "nom": "GRACIELA ROSALIA", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02628", "ini": "GMR", "ap": "GARCIA", "nom": "MARIA ROSA", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ01517", "ini": "HRR", "ap": "ROLDAN", "nom": "HERNAN RICARDO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02448", "ini": "JMZ", "ap": "ZUNINO", "nom": "JUAN MANUEL", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02316", "ini": "LDA", "ap": "AÑEL", "nom": "LEANDRO DAVID", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02379", "ini": "LEA", "ap": "ARALDI", "nom": "LUCAS EDUARDO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02807", "ini": "MCA", "ap": "MIÑO", "nom": "CAROLINA ALEJANDRA", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ03063", "ini": "MOR", "ap": "MORENO", "nom": "MIGUEL ANGEL", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02585", "ini": "MVP", "ap": "PERUGINI", "nom": "MARIA VANESA", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ01590", "ini": "POM", "ap": "MANSILLA", "nom": "PEDRO OSVALDO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02779", "ini": "RRJ", "ap": "RIOS", "nom": "RICARDO JAVIER", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02299", "ini": "UEM", "ap": "MAGALHAES", "nom": "AGUSTIN EMILIANO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ01608", "ini": "VAL", "ap": "LINCHES", "nom": "VALERIO ANTONIO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02362", "ini": "VCB", "ap": "BLASICH", "nom": "VICENTE CRISPIN", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ03082", "ini": "ZCA", "ap": "ZANOTTI", "nom": "CARLOS ALBERTO", "sector": "RL221230 INYECCION Y SOPLADO", "rl": "RL221230 INYECCION Y SOPLADO"}, {"leg": "ZZ02504", "ini": "MNI", "ap": "MORETTONI", "nom": "NICOLAS", "sector": "RL221250 MANT.MOLDES/MATRICES", "rl": "RL221250 MANT.MOLDES/MATRICES"}, {"leg": "ZZ02521", "ini": "MNM", "ap": "MERINO CHIOSSO", "nom": "MAURICIO NAHUEL", "sector": "RL221250 MANT.MOLDES/MATRICES", "rl": "RL221250 MANT.MOLDES/MATRICES"}, {"leg": "ZZ02038", "ini": "SEA", "ap": "ASSELBORN", "nom": "SERGIO GASTON", "sector": "RL221250 MANT.MOLDES/MATRICES", "rl": "RL221250 MANT.MOLDES/MATRICES"}, {"leg": "ZZ03194", "ini": "AHE", "ap": "ALMEIDA", "nom": "HECTOR ALEXIS", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL221290 ADHESIVOS/ANEXOS ND"}, {"leg": "ZZ03421", "ini": "COD", "ap": "CISNEROS", "nom": "OSVALDO DAVID", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL221290 ADHESIVOS/ANEXOS ND"}, {"leg": "ZZ01038", "ini": "CUM", "ap": "MAÑANES", "nom": "CRISTIAN RUBEN", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL221290 ADHESIVOS/ANEXOS ND"}, {"leg": "ZZ03432", "ini": "CWF", "ap": "CORVALAN", "nom": "WALTER FABIAN", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL221290 ADHESIVOS/ANEXOS ND"}, {"leg": "ZZ03067", "ini": "EEL", "ap": "ECKERDT", "nom": "EMILIO LEON", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL221290 ADHESIVOS/ANEXOS ND"}, {"leg": "ZZ02951", "ini": "FGM", "ap": "MOYANO", "nom": "FERNANDO GABRIEL", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL221290 ADHESIVOS/ANEXOS ND"}, {"leg": "ZZ03377", "ini": "JAL", "ap": "LEIVA", "nom": "JORGE ALBERTO", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL221290 ADHESIVOS/ANEXOS ND"}, {"leg": "ZZ00912", "ini": "JJD", "ap": "DOME", "nom": "JUAN JOSE", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL221290 ADHESIVOS/ANEXOS ND"}, {"leg": "ZZ03233", "ini": "AFQ", "ap": "RUIZ AQUINO", "nom": "ALBERTO FEDERICO", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ03253", "ini": "BEC", "ap": "BERTANI", "nom": "CHRISTIAN ALBERTO", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ03396", "ini": "BEE", "ap": "BARREYRO", "nom": "EMILIANO EZEQUIEL", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02893", "ini": "DFG", "ap": "DEANDREA", "nom": "FABIAN GUILLERMO", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02835", "ini": "DMZ", "ap": "MANSILO ZANON", "nom": "DIEGO HERNAN", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02981", "ini": "GPA", "ap": "GONZALEZ", "nom": "PASCUAL ADRIAN", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ03391", "ini": "JIS", "ap": "ISNARDO", "nom": "JAVIER RAUL MATIAS", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02753", "ini": "LJM", "ap": "MORALES", "nom": "LUIS JAVIER", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02522", "ini": "LRM", "ap": "LUJAN", "nom": "RAMON MANUEL AVELINO", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02832", "ini": "MJL", "ap": "LUNA", "nom": "MARIANO JAVIER", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02620", "ini": "MRB", "ap": "BRUSA", "nom": "MARCELO ADRIAN", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02400", "ini": "OEF", "ap": "FERNANDEZ", "nom": "JORGE ERNESTO", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ02390", "ini": "REG", "ap": "GRASSO", "nom": "MARIANO EDUARDO", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ01400", "ini": "REM", "ap": "MARTINEZ", "nom": "RUBEN ERNESTO", "sector": "Mantenimiento Supervisor", "rl": "RL221310 MANTEN.EQ.E INSTAL."}, {"leg": "ZZ01268", "ini": "DOP", "ap": "PEREZ", "nom": "DANIEL OSVALDO", "sector": "Mantenimiento Supervisor", "rl": "RL221390 ADM.MANTENIMIENTO ND"}, {"leg": "ZZ03072", "ini": "LBR", "ap": "REYN", "nom": "LUCIANO BENJAMIN", "sector": "Mantenimiento Supervisor", "rl": "RL221390 ADM.MANTENIMIENTO ND"}, {"leg": "ZZ03359", "ini": "MTF", "ap": "CORONEL", "nom": "MATÍAS RODOLFO", "sector": "Mantenimiento Supervisor", "rl": "RL221390 ADM.MANTENIMIENTO ND"}, {"leg": "ZZ01604", "ini": "OEI", "ap": "IBARRA", "nom": "OMAR ENRIQUE", "sector": "Mantenimiento / Ingenieria (Jefatura)", "rl": "RL221390 ADM.MANTENIMIENTO ND"}, {"leg": "ZZ01120", "ini": "PGF", "ap": "PEÑALBA", "nom": "GABRIELA FERNANDA", "sector": "Mantenimiento / Ingenieria (Jefatura)", "rl": "RL221390 ADM.MANTENIMIENTO ND"}, {"leg": "ZZ03184", "ini": "LHP", "ap": "PAREDES", "nom": "LUCIANO HERNAN", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL221400 PLANIFIC.PRODUCCION"}, {"leg": "ZZ02434", "ini": "NHN", "ap": "NICOLETTI", "nom": "NESTOR HUGO", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL221400 PLANIFIC.PRODUCCION"}, {"leg": "ZZ02784", "ini": "BAG", "ap": "BISIGNANO", "nom": "ALEJANDRO GABRIEL", "sector": "Enfermeria", "rl": "RL222190 ADM.RRHH ZELAYA ND"}, {"leg": "ZZ03351", "ini": "CCS", "ap": "SIRAKE", "nom": "CLAUDIA CARINA", "sector": "Enfermeria", "rl": "RL222190 ADM.RRHH ZELAYA ND"}, {"leg": "ZZ03283", "ini": "EVG", "ap": "GERARDI", "nom": "EVANGELINA MARGARITA", "sector": "Enfermeria", "rl": "RL222190 ADM.RRHH ZELAYA ND"}, {"leg": "ZZ03340", "ini": "FRS", "ap": "SERRUDO", "nom": "FLAVIA ROXANA", "sector": "Enfermeria", "rl": "RL222190 ADM.RRHH ZELAYA ND"}, {"leg": "ZZ03284", "ini": "MSA", "ap": "PEDROSA", "nom": "MACARENA", "sector": "Gerencia_Personal", "rl": "RL222190 ADM.RRHH ZELAYA ND"}, {"leg": "ZZ03362", "ini": "NAD", "ap": "DEMARCHI", "nom": "NICOLÁS ANDRÉS", "sector": "Gerencia_Personal", "rl": "RL222190 ADM.RRHH ZELAYA ND"}, {"leg": "ZZ03264", "ini": "SGN", "ap": "SOLARI", "nom": "GASTON NICOLAS", "sector": "Gerencia_Personal", "rl": "RL222190 ADM.RRHH ZELAYA ND"}, {"leg": "ZZ02360", "ini": "BED", "ap": "DIAZ", "nom": "ABEL EDUARDO", "sector": "Almacen _Operarios", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ02608", "ini": "CML", "ap": "LARREGINA", "nom": "CRISTIAN MARCOS", "sector": "Almacen _Operarios", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ01985", "ini": "EAB", "ap": "BERTON", "nom": "EDUARDO ALDO", "sector": "Almacen _Oficina Supervisor", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ03114", "ini": "EZM", "ap": "MARRON", "nom": "MATIAS EZEQUIEL", "sector": "Almacen _Pañol", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ02929", "ini": "GDG", "ap": "GOMEZ", "nom": "GUSTAVO DANIEL", "sector": "Almacen _Operarios", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ02702", "ini": "GHM", "ap": "GHIBAUDE", "nom": "HERNAN MATIAS", "sector": "Almacen _Oficina Supervisor", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ00949", "ini": "JAH", "ap": "HILL", "nom": "JORGE ALBERTO", "sector": "Almacen _Operarios", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ00826", "ini": "JAZ", "ap": "ZELAYA", "nom": "JORGE ALBERTO", "sector": "Almacen _Oficina Supervisor", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ01970", "ini": "JCG", "ap": "GRENDELMEIER", "nom": "JULIO HECTOR", "sector": "Almacen _Pañol", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ02329", "ini": "JCM", "ap": "MONZON", "nom": "JUAN CARLOS", "sector": "Almacen _Operarios", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ02388", "ini": "JDO", "ap": "OTT", "nom": "JOSE DAVID", "sector": "Almacen _Operarios", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ02505", "ini": "MGE", "ap": "MARTINEZ", "nom": "GERARDO EZEQUIEL", "sector": "Almacen _Operarios", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ01514", "ini": "RSC", "ap": "SCHNEIDER", "nom": "ROMEO", "sector": "Almacen _Oficina Supervisor", "rl": "RL222290 ADM.RECEP.ALMAC.ND"}, {"leg": "ZZ02774", "ini": "FLG", "ap": "FLORES", "nom": "LORENA GLADYS", "sector": "C.Calidad_Laborat Plant.", "rl": "RL222360 LABORAT.FORM.Y SEMI."}, {"leg": "ZZ02548", "ini": "GCA", "ap": "GERARD", "nom": "CARINA ALEJANDRA", "sector": "C.Calidad_Laborat Plant.", "rl": "RL222360 LABORAT.FORM.Y SEMI."}, {"leg": "ZZ02692", "ini": "RRV", "ap": "RIVAS", "nom": "ROMINA VANESA", "sector": "C.Calidad_Laborat Plant.", "rl": "RL222360 LABORAT.FORM.Y SEMI."}, {"leg": "ZZ01259", "ini": "AEK", "ap": "KRABS", "nom": "ADOLFO ERNESTO", "sector": "C.Calidad_Laborat.", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ02403", "ini": "ALC", "ap": "CACERES", "nom": "LUCAS ARIEL", "sector": "C.Calidad_Inspeccion", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ02744", "ini": "AMI", "ap": "INSUA", "nom": "AGUSTIN MANUEL", "sector": "C.Calidad_Laborat.", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ02710", "ini": "DLU", "ap": "MONTENEGRO", "nom": "DIEGO LUCIANO", "sector": "C.Calidad_Inspeccion", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ01210", "ini": "GJA", "ap": "ALBORNOZ", "nom": "GUILLERMO JAVIER", "sector": "C.Calidad_Inspeccion", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ00924", "ini": "LTB", "ap": "BUCCIARELLI", "nom": "LUIS ANTONIO", "sector": "C.Calidad_Administracion", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ00882", "ini": "ORM", "ap": "MIGUELES", "nom": "OSCAR RUBEN", "sector": "C.Calidad_Inspeccion", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ02772", "ini": "PVP", "ap": "PAEZ", "nom": "VALERIA PAOLA", "sector": "C.Calidad_Administracion", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ01160", "ini": "SBM", "ap": "MARCONI", "nom": "SANDRA BEATRIZ", "sector": "C.Calidad_Laborat.", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ03403", "ini": "SMF", "ap": "SOSA", "nom": "MARCELO FABIAN", "sector": "C.Calidad_Laborat.", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ03091", "ini": "SRS", "ap": "SCAPINI", "nom": "SILVIO RAMON", "sector": "C.Calidad_Inspeccion", "rl": "RL222390 ADM.CONTROL CALID.ND"}, {"leg": "ZZ01546", "ini": "CAV", "ap": "VERZOLETTO", "nom": "CRISTIAN ADRIAN", "sector": "Expedicion_Oficina Supervisor", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ02932", "ini": "CGA", "ap": "CANO", "nom": "GUSTAVO ADRIAN", "sector": "Expedicion_Oficina Supervisor", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ01399", "ini": "GAG", "ap": "GONZALEZ", "nom": "GUSTAVO OSVALDO", "sector": "Expedicion_Operarios", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ03414", "ini": "GUA", "ap": "ALVAREZ", "nom": "GUSTAVO MARCELO", "sector": "Expedicion_Operarios", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ01386", "ini": "HEV", "ap": "VILLOTTA", "nom": "HUGO ENRIQUE", "sector": "Expedicion_Operarios", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ01291", "ini": "MGM", "ap": "MARTINEZ", "nom": "MARIO GERARDO", "sector": "Expedicion_Operarios", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ01255", "ini": "PLD", "ap": "DA SILVA", "nom": "PABLO ALBERTO", "sector": "Expedicion_Oficina Supervisor", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ02312", "ini": "RFA", "ap": "ANTUNEZ", "nom": "RAMON FELIX", "sector": "Expedicion_Operarios", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ02841", "ini": "SJP", "ap": "PODIGUE", "nom": "SANTIAGO JAVIER", "sector": "Expedicion_Operarios", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ03415", "ini": "VIL", "ap": "VILLALBA", "nom": "MARCELO ALEJANDRO", "sector": "Expedicion_Operarios", "rl": "RL222490 ADM.DEP.Y EXP.ND"}, {"leg": "ZZ01216", "ini": "AED", "ap": "DENTE", "nom": "ALEJANDRO", "sector": "Mantenimiento / Ingenieria (Jefatura)", "rl": "RL222690 ADM.INGENIERIA ND"}, {"leg": "ZZ03267", "ini": "DCI", "ap": "CISTERNA", "nom": "DAIANA MARIELA", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL222700 M.CONT./SOP.ADM.FAB."}, {"leg": "ZZ02837", "ini": "LMA", "ap": "MARTIN", "nom": "LUCIA MAGDALENA", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL222700 M.CONT./SOP.ADM.FAB."}, {"leg": "ZZ03428", "ini": "MBT", "ap": "BELHART TREMOZA", "nom": "MERCEDES JAZMIN", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL222700 M.CONT./SOP.ADM.FAB."}, {"leg": "ZZ01672", "ini": "NLF", "ap": "FRANCO", "nom": "NORA LIA", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL222700 M.CONT./SOP.ADM.FAB."}, {"leg": "ZZ03419", "ini": "NML", "ap": "LOSIO", "nom": "NICOLAS MARTIN", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL222700 M.CONT./SOP.ADM.FAB."}, {"leg": "ZZ03139", "ini": "RAL", "ap": "ALVAREZ", "nom": "ROSALBA RAQUEL", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL222700 M.CONT./SOP.ADM.FAB."}, {"leg": "ZZ03124", "ini": "BBD", "ap": "BENITEZ", "nom": "BRUNO DAMIAN", "sector": "Seguridad & Higiene", "rl": "RL222890 ADM.S.I.P.H.Y M.A."}, {"leg": "ZZ03125", "ini": "LIG", "ap": "GIMENEZ", "nom": "LISANDRO ALBERTO", "sector": "Seguridad & Higiene", "rl": "RL222890 ADM.S.I.P.H.Y M.A."}, {"leg": "ZZ02531", "ini": "SEV", "ap": "VELAZQUEZ", "nom": "SEBASTIAN", "sector": "Seguridad & Higiene", "rl": "RL222890 ADM.S.I.P.H.Y M.A."}, {"leg": "ZZ03360", "ini": "ALI", "ap": "ALI", "nom": "ROBERTO ANDRES", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03434", "ini": "AMZ", "ap": "MAZZEO", "nom": "AGOSTINA MARIA", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03312", "ini": "CGC", "ap": "GALARZA CESPEDES", "nom": "CRISTIAN ENRIQUE", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03288", "ini": "CMR", "ap": "REGNER", "nom": "CANDELA MARICEL", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ01077", "ini": "GGC", "ap": "CAMAÑO", "nom": "GUSTAVO GABRIEL", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03320", "ini": "JUP", "ap": "PERDOMENICO", "nom": "JULIAN", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03202", "ini": "LUL", "ap": "LOCOSELLI", "nom": "LUCIANA CARLA", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03393", "ini": "LUS", "ap": "SAPOSNIK", "nom": "LUCAS MARTÍN", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ02072", "ini": "MVL", "ap": "LAVRIC", "nom": "MARTIN VALENTIN", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03369", "ini": "VEM", "ap": "MULLER", "nom": "VERÓNICA", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03279", "ini": "WGO", "ap": "GOMEZ", "nom": "WALTER LEANDRO", "sector": "RL223900 JEF.INV.DESARROLLO", "rl": "RL223900 JEF.INV.DESARROLLO"}, {"leg": "ZZ03103", "ini": "ANF", "ap": "FOI", "nom": "MARIA ANA", "sector": "RL229000 GERENCIA DE FABRICA", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ03357", "ini": "ANS", "ap": "SALVONI", "nom": "ALEJANDRO NICOLÁS", "sector": "Produccion Adhesivos ( OF.supervisores)", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ00074", "ini": "BET", "ap": "TUDE", "nom": "ERICA BEATRIZ", "sector": "Gerencia", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ03354", "ini": "CRD", "ap": "DIEZ", "nom": "CRISTIAN ALBERTO", "sector": "Mantenimiento / Ingenieria (Jefatura)", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ03309", "ini": "GBD", "ap": "DOME", "nom": "GABRIEL ANDRES", "sector": "C.Calidad_ Jefatura", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ03223", "ini": "GDA", "ap": "GORRINI", "nom": "DIEGO ALBERTO", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ03317", "ini": "JCH", "ap": "CHAIJ DEIK", "nom": "JOSE ALFREDO", "sector": "Seguridad & Higiene", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ01611", "ini": "MAV", "ap": "VIRETTI", "nom": "MARCELO CARLOS", "sector": "Pomos  Jefatura (arriba)", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ01621", "ini": "MJG", "ap": "GNOCATO", "nom": "MARCELO JOSE", "sector": "Gerencia_Mejora continua y PYCP", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ03394", "ini": "MON", "ap": "MOLINA", "nom": "NADIA MICAELA", "sector": "Ofic.Ingenieros", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ03228", "ini": "MSG", "ap": "GUALCHI", "nom": "MARIA SOLEDAD", "sector": "Gerencia_Personal", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ01111", "ini": "SSE", "ap": "SUAREZ", "nom": "SERGIO EDGARDO", "sector": "Mantenimiento / Ingenieria (Jefatura)", "rl": "RL229000 GERENCIA DE FABRICA"}, {"leg": "ZZ03418", "ini": "SSJ", "ap": "SUAREZ", "nom": "SIMON JAVIER", "sector": "Ofic.Ingenieros", "rl": "RL229000 GERENCIA DE FABRICA"}];
+var SECTORES = ["Almacen _Oficina Supervisor", "Almacen _Operarios", "Almacen _Pañol", "C.Calidad_ Jefatura", "C.Calidad_Administracion", "C.Calidad_Inspeccion", "C.Calidad_Laborat Plant.", "C.Calidad_Laborat.", "Enfermeria", "Expedicion_Oficina Supervisor", "Expedicion_Operarios", "Gerencia", "Gerencia_Mejora continua y PYCP", "Gerencia_Personal", "Mantenimiento / Ingenieria (Jefatura)", "Mantenimiento Supervisor", "Ofic.Ingenieros", "Pomos  Fundicion", "Pomos  Jefatura (arriba)", "Pomos  Supervisores (abajo)", "Pomos Mantenimiento", "Produccion Adhesivos ( OF.supervisores)", "RL221110 TEJOS", "RL221120 POMOS", "RL221210 FORMULADO", "RL221220 ENVASADO Y EMPAQUE", "RL221230 INYECCION Y SOPLADO", "RL221250 MANT.MOLDES/MATRICES", "RL223900 JEF.INV.DESARROLLO", "RL229000 GERENCIA DE FABRICA", "Seguridad & Higiene"];
+var SUMINISTROS = [{"id": "s01", "cat": "🥛 Lácteos", "nom": "Leche liquida la Serenísima x 1 Lts."}, {"id": "s02", "cat": "🥛 Lácteos", "nom": "Leche en pólvo la Serenesima descremada x  800 grs"}, {"id": "s03", "cat": "🥛 Lácteos", "nom": "Leche en pólvo la Serenesima Entera x  800 grs"}, {"id": "s04", "cat": "☕ Café", "nom": "Café molido  x 1 kg ( calidad Virginia/ La Morenita )"}, {"id": "s05", "cat": "☕ Café", "nom": "Café blend selecto tostado en grano x kg"}, {"id": "s06", "cat": "☕ Café", "nom": "Café Instantáneo Arlistan x 170  grs"}, {"id": "s07", "cat": "☕ Café", "nom": "Café instantáneo suave Nescafé Dolca x 170  grs"}, {"id": "s08", "cat": "☕ Café", "nom": "Café instantáneo Fuerte Nescafé Dolca x 170  grs"}, {"id": "s09", "cat": "🍵 Infusiones", "nom": "Azúcar x 1 kg común"}, {"id": "s10", "cat": "🍵 Infusiones", "nom": "Mate cocido caja x 50 saquitos"}, {"id": "s11", "cat": "🍵 Infusiones", "nom": "Caja Té común  x  50 Un (Taragui/ la virginia / Morenita)"}, {"id": "s12", "cat": "🍵 Infusiones", "nom": "Caja de té de manzanilla  x  25 Un (Taragui/ la virginia / Morenita)"}, {"id": "s13", "cat": "🍵 Infusiones", "nom": "Caja de té de boldo x  25 Un (Taragui/ la virginia / Morenita)"}, {"id": "s14", "cat": "🍵 Infusiones", "nom": "Caja de té variedad x  25 Un (Taragui/ la virginia / Morenita)"}, {"id": "s15", "cat": "🍵 Infusiones", "nom": "Edulcorante Equal Sweet"}, {"id": "s16", "cat": "🍵 Infusiones", "nom": "Edulcorante Stevia"}, {"id": "s17", "cat": "🥤 Descartables", "nom": "Vasos plásticos x180cc  paquetes x 50 UN"}, {"id": "s18", "cat": "🍵 Infusiones", "nom": "Vasos Telgopor térmico Pquetes  x 25  UN"}, {"id": "s19", "cat": "🥤 Descartables", "nom": "Cucharitas plásticas  bolsa por 100 un"}, {"id": "s20", "cat": "☕ Café", "nom": "Revolvedor Agitador Para Café bolsa por 100 un"}, {"id": "s21", "cat": "🧻 Otros insumos", "nom": "Servilletas  de papel x paquetes de 2500 un"}, {"id": "s22", "cat": "🧻 Otros insumos", "nom": "Rollo de papel x unidad"}, {"id": "s23", "cat": "🧻 Otros insumos", "nom": "Bidones de agua x 20 ls"}];
+var PEDIDOS     = [];
+var STORAGE_KEY     = 'akapol_ref_v3';
+var STORAGE_STOCK   = 'akapol_stock_v1';
+var STOCK = {};      // {id: {qty, min, movimientos:[]}}
+var PENDIENTES = []; // pedidos pendientes de confirmar entrega
+var selPersonaObj = null;
+var selItems      = {};
+var curStep       = 1;
+var vistaRep      = 0;
+
+// ── STORAGE ──
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({pedidos:PEDIDOS, pendientes:PENDIENTES}));
+    localStorage.setItem(STORAGE_STOCK, JSON.stringify(STOCK));
+  }catch(e){}
+}
+function load(){
+  try{
+    var r=localStorage.getItem(STORAGE_KEY);
+    if(r){ var d=JSON.parse(r); PEDIDOS=d.pedidos||d||[]; PENDIENTES=d.pendientes||[]; }
+    var s=localStorage.getItem(STORAGE_STOCK);
+    if(s) STOCK=JSON.parse(s);
+    // Init stock for any missing suministros
+    var STOCK_INICIAL = {"s01": 216, "s02": 26, "s03": 7, "s04": 19, "s05": 11, "s06": 36, "s07": 6, "s08": 11, "s09": 340, "s10": 26, "s11": 14, "s12": 4, "s13": 2, "s14": 2, "s15": 30, "s16": 33, "s17": 39000, "s18": 28000, "s19": 6000, "s20": 3000, "s21": 27500, "s22": 14, "s23": 10};
+    SUMINISTROS.forEach(function(s){
+      if(!STOCK[s.id]) STOCK[s.id]={qty: STOCK_INICIAL[s.id]||0, min:2, movimientos:[]};
+    });
+  }catch(e){}
+}
+
+function fmtDate(s){ if(!s)return '—'; var p=s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+
+// ── INIT ──
+function init(){
+  load();
+  // Fecha hoy
+  document.getElementById('selFecha').value = new Date().toISOString().split('T')[0];
+  // (sector ahora se obtiene por ficha, no por select)
+  // Bottom bar siempre visible en paso 1
+  document.getElementById('bottomBar').style.display='flex';
+  // Secret: 5 taps header → reporte (mantenido)
+  var tap=0,tm;
+  document.getElementById('mainHdr').addEventListener('click',function(e){
+    if(e.target.tagName==='BUTTON') return;
+    tap++; clearTimeout(tm);
+    tm=setTimeout(function(){tap=0;},2000);
+    if(tap>=5){tap=0;pedirPin();}
+  });
+}
+
+// ── BÚSQUEDA POR FICHA ──
+var _sugg_timer = null;
+function onFichaInput(){
+  var val = document.getElementById('inputFicha').value.trim().toUpperCase();
+  var res = document.getElementById('fichaResult');
+  var err = document.getElementById('fichaError');
+  var sugg = document.getElementById('fichaSugg');
+  selPersonaObj = null;
+  res.style.display='none';
+  err.style.display='none';
+  sugg.style.display='none';
+  sugg.innerHTML='';
+
+  if(!val){ checkReady(); return; }
+
+  // Buscar coincidencias parciales por legajo O por apellido
+  var matches = PERSONAL.filter(function(p){
+    return p.leg.toUpperCase().indexOf(val) !== -1 ||
+           p.ap.toUpperCase().indexOf(val) !== -1 ||
+           (p.ap+' '+p.nom).toUpperCase().indexOf(val) !== -1;
+  }).slice(0, 8);
+
+  // Coincidencia exacta de legajo
+  var exact = PERSONAL.find(function(p){ return p.leg.toUpperCase() === val; });
+  if(exact){
+    selPersonaObj = exact;
+    document.getElementById('fichanom').textContent = exact.ap + ', ' + exact.nom;
+    document.getElementById('fichasec').textContent = exact.sector;
+    res.style.display='block';
+    sugg.style.display='none';
+  } else if(matches.length > 0){
+    // Mostrar dropdown de sugerencias
+    sugg.innerHTML = '';
+    matches.forEach(function(p){
+      var div = document.createElement('div');
+      div.style.cssText = 'padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0f0f0;font-size:13px;line-height:1.4';
+      div.innerHTML = '<span style="font-weight:700;color:var(--ac);font-family:monospace">' + p.leg + '</span>' +
+        ' &nbsp;<span style="color:var(--tx)">' + p.ap + ', ' + p.nom + '</span>' +
+        '<br><span style="font-size:11px;color:var(--mu)">' + p.sector + '</span>';
+      (function(leg){
+        div.addEventListener('mousedown', function(){ selectFicha(leg); });
+        div.addEventListener('touchstart', function(e){ e.preventDefault(); selectFicha(leg); });
+      })(p.leg);
+      sugg.appendChild(div);
+    });
+    sugg.style.display='block';
+  } else if(val.length >= 4){
+    err.style.display='block';
+  }
+  checkReady();
+}
+
+function selectFicha(leg){
+  var found = PERSONAL.find(function(p){ return p.leg === leg; });
+  if(!found) return;
+  document.getElementById('inputFicha').value = found.leg;
+  document.getElementById('fichaSugg').style.display='none';
+  selPersonaObj = found;
+  document.getElementById('fichanom').textContent = found.ap + ', ' + found.nom;
+  document.getElementById('fichasec').textContent = found.sector;
+  document.getElementById('fichaResult').style.display='block';
+  document.getElementById('fichaError').style.display='none';
+  checkReady();
+}
+
+function hideSugg(){
+  // pequeño delay para que onmousedown del item pueda dispararse antes
+  setTimeout(function(){ document.getElementById('fichaSugg').style.display='none'; }, 180);
+}
+
+// ── COMPATIBILIDAD: funciones vacías que puedan llamarse ──
+function onSectorChange(){}
+function onPersonaChange(){}
+
+
+// ── OTROS ──
+var otrosActivo = false;
+function toggleOtros(){
+  otrosActivo = !otrosActivo;
+  var wrap = document.getElementById('otrosInputWrap');
+  var check = document.getElementById('checkOtros');
+  var item = document.getElementById('itemOtros');
+  wrap.style.display = otrosActivo ? 'block' : 'none';
+  check.textContent = otrosActivo ? '✓' : '';
+  check.style.background = otrosActivo ? 'var(--ac)' : '';
+  check.style.borderColor = otrosActivo ? 'var(--ac)' : '';
+  check.style.color = otrosActivo ? '#fff' : '';
+  item.classList.toggle('sel', otrosActivo);
+  if(!otrosActivo) document.getElementById('otrosInput').value='';
+  updateBar();
+}
+function onOtrosInput(){
+  updateBar();
+}
+function checkReady(){
+  var ok = document.getElementById('selFecha').value && selPersonaObj;
+  document.getElementById('btnNext').disabled = !ok;
+}
+
+// ── NAV ──
+function goStep(n){
+  curStep=n;
+  for(var i=1;i<=4;i++) document.getElementById('step'+i).classList.toggle('on',i===n);
+  document.getElementById('bottomBar').style.display = n<=3 ? 'flex' : 'none';
+  document.getElementById('btnBack').style.display   = n>1  ? 'inline-block' : 'none';
+  if(n===1){
+    selItems={};
+    document.getElementById('inputFicha').value='';
+    document.getElementById('fichaResult').style.display='none';
+    document.getElementById('fichaError').style.display='none';
+    selPersonaObj=null;
+    otrosActivo=false;
+    document.getElementById('otrosInput').value='';
+    document.getElementById('otrosInputWrap').style.display='none';
+    document.getElementById('checkOtros').textContent='';
+    document.getElementById('checkOtros').style.background='';
+    document.getElementById('itemOtros').classList.remove('sel');
+    checkReady();
+  }
+  if(n===2){ renderItems(); updateBar(); }
+  if(n===3){ renderConfirm(); }
+}
+
+function goBack(){
+  if(curStep===2)goStep(1);
+  else if(curStep===3)goStep(2);
+}
+
+function goNext(){
+  if(curStep===1){
+    if(!document.getElementById('selFecha').value){alert('Seleccioná la fecha');return;}
+    if(!selPersonaObj){alert('Ingresá tu número de ficha');return;}
+    goStep(2);
+  } else if(curStep===2){
+    if(!Object.keys(selItems).length){alert('Seleccioná al menos un ítem');return;}
+    goStep(3);
+  } else if(curStep===3){
+    enviar();
+  }
+}
+
+// ── ITEMS ──
+function renderItems(){
+  var el=document.getElementById('itemsList');
+  el.innerHTML='';
+  document.getElementById('step2Title').textContent='Hola '+selPersonaObj.ap.split(' ')[0]+', seleccioná lo que necesitás';
+  var cats={};
+  SUMINISTROS.forEach(function(s){if(!cats[s.cat])cats[s.cat]=[];cats[s.cat].push(s);});
+  Object.keys(cats).forEach(function(cat){
+    var ct=document.createElement('div'); ct.className='cat-title'; ct.textContent=cat;
+    el.appendChild(ct);
+    cats[cat].forEach(function(s){
+      var qty=selItems[s.id]||0;
+      var div=document.createElement('div');
+      div.className='item'+(qty>0?' sel':'');
+      div.id='item-'+s.id;
+      div.innerHTML=
+        '<div class="item-check">'+(qty>0?'✓':'')+'</div>'+
+        '<div style="flex:1">'+
+          '<div class="item-nom">'+s.nom+'</div>'+
+          '<div class="item-qty">'+
+            '<button class="qty-btn" data-id="'+s.id+'" data-d="-1">−</button>'+
+            '<span class="qty-val" id="qty-'+s.id+'">'+Math.max(1,qty)+'</span>'+
+            '<button class="qty-btn" data-id="'+s.id+'" data-d="1">+</button>'+
+            '<span class="qty-lbl">unidades</span>'+
+          '</div>'+
+        '</div>';
+      div.onclick=function(e){if(!e.target.classList.contains('qty-btn'))toggleItem(s.id);};
+      el.appendChild(div);
+    });
+  });
+  el.querySelectorAll('.qty-btn').forEach(function(btn){
+    btn.onclick=function(e){
+      e.stopPropagation();
+      var id=this.dataset.id, d=parseInt(this.dataset.d);
+      selItems[id]=Math.max(1,(selItems[id]||1)+d);
+      document.getElementById('qty-'+id).textContent=selItems[id];
+    };
+  });
+}
+
+function toggleItem(id){
+  if(selItems[id]) delete selItems[id]; else selItems[id]=1;
+  var div=document.getElementById('item-'+id);
+  var qty=selItems[id]||0;
+  div.className='item'+(qty>0?' sel':'');
+  div.querySelector('.item-check').textContent=qty>0?'✓':'';
+  updateBar();
+}
+
+function updateBar(){
+  var n=Object.keys(selItems).length;
+  document.getElementById('selCnt').textContent=n?n+' ítem'+(n>1?'s':'')+' seleccionado'+(n>1?'s':''):'';
+  document.getElementById('btnNext').disabled=false;
+  document.getElementById('btnNext').textContent=curStep===3?'Enviar pedido ✓':'Confirmar →';
+}
+
+// ── CONFIRM ──
+function renderConfirm(){
+  document.getElementById('confNom').textContent='👤 '+selPersonaObj.ap+', '+selPersonaObj.nom;
+  document.getElementById('confSub').textContent='Sector: '+selPersonaObj.sector+' | Fecha: '+fmtDate(document.getElementById('selFecha').value);
+  var el=document.getElementById('confItems'); el.innerHTML='';
+  Object.keys(selItems).forEach(function(id){
+    var s=SUMINISTROS.find(function(x){return x.id===id;}); if(!s)return;
+    var d=document.createElement('div'); d.className='conf-item';
+    d.innerHTML='<span>'+s.nom+'</span><span class="conf-qty">×'+selItems[id]+'</span>';
+    el.appendChild(d);
+  });
+  document.getElementById('btnNext').textContent='Enviar pedido ✓';
+  document.getElementById('btnNext').disabled=false;
+  document.getElementById('selCnt').textContent=Object.keys(selItems).length+' ítems';
+}
+
+// ── ENVIAR ──
+function enviar(){
+  var now=new Date();
+  var pedido={
+    id:Date.now(),
+    persona:{leg:selPersonaObj.leg,ini:selPersonaObj.ini,ap:selPersonaObj.ap,nom:selPersonaObj.nom},
+    sector:selPersonaObj.sector,
+    fecha:document.getElementById('selFecha').value,
+    hora:now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),
+    ts:now.toISOString(),
+    items:JSON.parse(JSON.stringify(selItems)),
+    obs:document.getElementById('obsField').value.trim(),
+    otros:(otrosActivo ? document.getElementById('otrosInput').value.trim() : '')
+  };
+  PEDIDOS.unshift(pedido);
+  PENDIENTES.unshift(pedido);
+  save();
+  document.getElementById('succMsg').textContent='Pedido registrado el '+fmtDate(pedido.fecha)+' a las '+pedido.hora+'.';
+  var det='<strong>👤 '+pedido.persona.ap+', '+pedido.persona.nom+'</strong>'+
+    '<div style="font-size:12px;color:var(--mu);margin-bottom:8px">📍 '+pedido.sector+'</div>';
+  Object.keys(pedido.items).forEach(function(id){
+    var s=SUMINISTROS.find(function(x){return x.id===id;});
+    if(s)det+='<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px">'+
+      '<span>'+s.nom+'</span><span style="font-weight:700;color:var(--ac)">×'+pedido.items[id]+'</span></div>';
+  });
+  if(pedido.otros) det+='<div style="padding:3px 0;font-size:13px"><span style="color:var(--mu)">✏️ Otros:</span> '+pedido.otros+'</div>';
+  document.getElementById('succDet').innerHTML=det;
+  // Build WhatsApp message — armar texto plano y encodear todo junto
+  var lineas = [];
+  lineas.push('*PEDIDO DE SUMINISTROS - AKAPOL*');
+  lineas.push('-----------------------------');
+  lineas.push('*Fecha:* '+fmtDate(pedido.fecha));
+  lineas.push('*Hora:* '+pedido.hora);
+  lineas.push('*Sector:* '+pedido.sector);
+  lineas.push('*Solicitante:* '+pedido.persona.ap+', '+pedido.persona.nom);
+  lineas.push('-----------------------------');
+  lineas.push('*Suministros solicitados:*');
+  Object.keys(pedido.items).forEach(function(id){
+    var s=SUMINISTROS.find(function(x){return x.id===id;});
+    if(s) lineas.push('- '+s.nom+': x'+pedido.items[id]);
+  });
+  if(pedido.obs){ lineas.push('-----------------------------'); lineas.push('Obs: '+pedido.obs); }
+  if(pedido.otros){ lineas.push('-----------------------------'); lineas.push('Otros: '+pedido.otros); }
+  var textoFinal = lineas.join('\n');
+  var waUrl = 'https://wa.me/5491164101134?text='+encodeURIComponent(textoFinal);
+  // Open WhatsApp (location.href funciona en mobile sin bloqueo de popup)
+  goStep(4);
+  setTimeout(function(){ window.location.href = waUrl; }, 400);
+}
+
+// ── REPORTE ──
+// ── STOCK FUNCTIONS ──────────────────────────────────────────────
+function cerrarModal(){
+  var m=document.querySelector('.modal-overlay');
+  if(m) m.remove();
+}
+
+function initStock(){
+  SUMINISTROS.forEach(function(s){
+    if(!STOCK[s.id]) STOCK[s.id]={qty:0,min:2,movimientos:[]};
+  });
+}
+
+function stockBadge(id){
+  var st=STOCK[id]; if(!st) return '';
+  if(st.qty<=0) return '<span class="stock-badge stock-low">🔴 Sin stock</span>';
+  if(st.qty<=st.min) return '<span class="stock-badge stock-warn">🟡 Stock bajo</span>';
+  return '<span class="stock-badge stock-ok">🟢 OK</span>';
+}
+
+function renderStock(){
+  var el=document.getElementById('repBody');
+  // Actions bar
+  var html='<div class="stock-actions">'+
+    '<button class="stock-btn primary" onclick="abrirIngreso()">+ Ingreso de stock</button>'+
+    '<button class="stock-btn" onclick="abrirMinimos()">⚙ Stock mínimo</button>'+
+    '<button class="stock-btn" onclick="renderMovimientos()">📋 Historial movimientos</button>'+
+  '</div>';
+
+  // Pending deliveries
+  if(PENDIENTES.length){
+    html+='<div style="margin:0 16px 12px;background:#fff8e1;border:1.5px solid #e8a020;border-radius:10px;padding:12px 14px">'+
+      '<div style="font-size:12px;font-weight:700;color:#e65100;margin-bottom:8px">⏳ '+PENDIENTES.length+' pedido'+(PENDIENTES.length>1?'s':'')+' pendiente'+(PENDIENTES.length>1?'s':'')+' de confirmar entrega</div>'+
+      PENDIENTES.map(function(p,i){
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid #ffe082;font-size:13px">'+
+          '<span><strong>'+p.persona.ap.split(' ')[0]+'</strong> · '+p.sector+' · '+fmtDate(p.fecha)+'</span>'+
+          '<button onclick="confirmarEntrega('+i+')" style="background:var(--gn);color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer">✓ Confirmar</button>'+
+        '</div>';
+      }).join('')+
+    '</div>';
+  }
+
+  // Stock cards
+  html+='<div class="stock-grid">';
+  SUMINISTROS.forEach(function(s){
+    var st=STOCK[s.id]||{qty:0,min:2};
+    var cls=st.qty<=0?'critico':st.qty<=st.min?'alerta':'';
+    html+='<div class="stock-card '+cls+'">'+
+      '<div class="stock-nom">'+s.nom+'</div>'+
+      '<div><span class="stock-qty">'+st.qty+'</span> <span class="stock-unit">un.</span></div>'+
+      '<div class="stock-min">Mín: '+st.min+' u.</div>'+
+      stockBadge(s.id)+
+    '</div>';
+  });
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function abrirIngreso(){
+  var selOpts=SUMINISTROS.map(function(s){
+    return '<option value="'+s.id+'">'+s.nom+'</option>';
+  }).join('');
+  var d=document.createElement('div');
+  d.className='modal-overlay'; d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:center;justify-content:center';
+  d.innerHTML='<div style="background:#fff;border-radius:14px;padding:24px;width:320px;max-width:95vw">'+
+    '<div style="font-size:16px;font-weight:800;margin-bottom:16px">+ Ingreso de stock</div>'+
+    '<label style="font-size:11px;font-weight:700;color:#777;text-transform:uppercase;display:block;margin-bottom:4px">Suministro</label>'+
+    '<select id="ing_item" style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:12px">'+selOpts+'</select>'+
+    '<label style="font-size:11px;font-weight:700;color:#777;text-transform:uppercase;display:block;margin-bottom:4px">Cantidad</label>'+
+    '<input type="number" id="ing_qty" min="1" value="1" style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:18px;font-weight:700;margin-bottom:12px">'+
+    '<label style="font-size:11px;font-weight:700;color:#777;text-transform:uppercase;display:block;margin-bottom:4px">Nota (opcional)</label>'+
+    '<input type="text" id="ing_nota" placeholder="Ej: Compra factura 001" style="width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:16px">'+
+    '<div style="display:flex;gap:8px">'+
+      '<button onclick="cerrarModal()" style="flex:1;padding:12px;border:1.5px solid #ddd;border-radius:8px;background:none;font-size:14px;font-weight:600;cursor:pointer">Cancelar</button>'+
+      '<button onclick="confirmarIngreso()" style="flex:1;padding:12px;background:#d85a30;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">Confirmar</button>'+
+    '</div>'+
+  '</div>';
+  document.body.appendChild(d);
+}
+
+function confirmarIngreso(){
+  var id=document.getElementById('ing_item').value;
+  var qty=parseInt(document.getElementById('ing_qty').value)||0;
+  var nota=document.getElementById('ing_nota').value.trim();
+  if(!qty||qty<1){alert('Ingresá una cantidad válida');return;}
+  if(!STOCK[id]) STOCK[id]={qty:0,min:2,movimientos:[]};
+  STOCK[id].qty+=qty;
+  STOCK[id].movimientos.unshift({
+    tipo:'entrada',qty:qty,
+    fecha:new Date().toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'}),
+    hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),
+    nota:nota||'Ingreso de stock'
+  });
+  save();
+  cerrarModal();
+  renderStock();
+}
+
+function abrirMinimos(){
+  var rows=SUMINISTROS.map(function(s){
+    var st=STOCK[s.id]||{qty:0,min:2};
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px">'+
+      '<span style="flex:1;margin-right:10px">'+s.nom+'</span>'+
+      '<input type="number" data-id="'+s.id+'" value="'+st.min+'" min="0" style="width:56px;padding:6px;border:1.5px solid #ddd;border-radius:6px;font-size:14px;font-weight:700;text-align:center">'+
+    '</div>';
+  }).join('');
+  var d=document.createElement('div');
+  d.className='modal-overlay'; d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:center;justify-content:center';
+  d.innerHTML='<div style="background:#fff;border-radius:14px;padding:24px;width:360px;max-width:95vw;max-height:85vh;overflow-y:auto">'+
+    '<div style="font-size:16px;font-weight:800;margin-bottom:14px">⚙ Stock mínimo por ítem</div>'+
+    rows+
+    '<div style="display:flex;gap:8px;margin-top:16px">'+
+      '<button onclick="cerrarModal()" style="flex:1;padding:12px;border:1.5px solid #ddd;border-radius:8px;background:none;font-size:14px;font-weight:600;cursor:pointer">Cancelar</button>'+
+      '<button onclick="guardarMinimos()" style="flex:1;padding:12px;background:#d85a30;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">Guardar</button>'+
+    '</div></div>';
+  document.body.appendChild(d);
+}
+
+function guardarMinimos(){
+  document.querySelectorAll('input[data-id]').forEach(function(inp){
+    var id=inp.dataset.id, v=parseInt(inp.value)||0;
+    if(!STOCK[id]) STOCK[id]={qty:0,min:v,movimientos:[]};
+    else STOCK[id].min=v;
+  });
+  save();
+  cerrarModal();
+  renderStock();
+}
+
+function confirmarEntrega(idx){
+  var p=PENDIENTES[idx]; if(!p) return;
+  Object.keys(p.items).forEach(function(id){
+    var qty=p.items[id];
+    if(!STOCK[id]) STOCK[id]={qty:0,min:2,movimientos:[]};
+    STOCK[id].qty=Math.max(0,STOCK[id].qty-qty);
+    STOCK[id].movimientos.unshift({
+      tipo:'salida', qty:qty,
+      fecha:p.fecha, hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),
+      nota:'Entrega: '+p.persona.ap+' · '+p.sector
+    });
+  });
+  PENDIENTES.splice(idx,1);
+  save();
+  renderStock();
+}
+
+function renderMovimientos(){
+  var el=document.getElementById('repBody');
+  var html='<div style="padding:0 16px">'+
+    '<button onclick="setVista(3)" style="margin-bottom:12px;background:none;border:1.5px solid #ddd;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer">← Volver al stock</button>';
+  var movs=[];
+  SUMINISTROS.forEach(function(s){
+    var st=STOCK[s.id]; if(!st||!st.movimientos.length) return;
+    st.movimientos.forEach(function(m){ movs.push({nom:s.nom, m:m}); });
+  });
+  movs.sort(function(a,b){ return (b.m.fecha+b.m.hora)>(a.m.fecha+a.m.hora)?1:-1; });
+  if(!movs.length){ html+='<div class="empty-rep"><div class="ic">📋</div>Sin movimientos registrados.</div>'; }
+  else {
+    html+=movs.map(function(mv){
+      return '<div class="mov-row">'+
+        '<div><div style="font-size:13px;font-weight:600">'+mv.nom+'</div>'+
+          '<div style="font-size:11px;color:#777">'+mv.m.nota+'</div></div>'+
+        '<div style="text-align:right">'+
+          '<div class="'+(mv.m.tipo==='entrada'?'mov-entrada':'mov-salida')+'">'+
+            (mv.m.tipo==='entrada'?'+':'-')+mv.m.qty+' u.</div>'+
+          '<div style="font-size:10px;color:#777">'+mv.m.fecha+' '+mv.m.hora+'</div>'+
+        '</div></div>';
+    }).join('');
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+
+// ── PIN PANEL ──
+function pedirPin(){
+  // Crear modal de PIN
+  var overlay = document.createElement('div');
+  overlay.id = 'pinOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:center;justify-content:center';
+
+  var box = document.createElement('div');
+  box.style.cssText = 'background:#fff;border-radius:16px;padding:28px 24px;width:280px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.25)';
+
+  box.innerHTML =
+    '<div style="font-size:28px;margin-bottom:8px">🔒</div>'+
+    '<div style="font-size:16px;font-weight:800;color:var(--tx);margin-bottom:4px">Acceso al Panel</div>'+
+    '<div style="font-size:13px;color:var(--mu);margin-bottom:18px">Ingresá el PIN</div>'+
+    '<div id="pinDots" style="display:flex;justify-content:center;gap:10px;margin-bottom:20px">'+
+      '<div style="width:14px;height:14px;border-radius:50%;border:2px solid var(--br)" id="pd0"></div>'+
+      '<div style="width:14px;height:14px;border-radius:50%;border:2px solid var(--br)" id="pd1"></div>'+
+      '<div style="width:14px;height:14px;border-radius:50%;border:2px solid var(--br)" id="pd2"></div>'+
+      '<div style="width:14px;height:14px;border-radius:50%;border:2px solid var(--br)" id="pd3"></div>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px" id="pinGrid"></div>'+
+    '<div id="pinErr" style="color:#e05050;font-size:12px;min-height:18px;margin-top:4px"></div>'+
+    '<button onclick="cerrarPin()" style="margin-top:12px;background:none;border:none;color:var(--mu);font-size:13px;cursor:pointer">Cancelar</button>';
+
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+
+  // Teclado numérico
+  var grid = document.getElementById('pinGrid');
+  var pinVal = '';
+  var PIN_CORRECTO = '2412';
+
+  function actualizarDots(){
+    for(var i=0;i<4;i++){
+      var d = document.getElementById('pd'+i);
+      d.style.background = i < pinVal.length ? 'var(--ac)' : '';
+      d.style.borderColor = i < pinVal.length ? 'var(--ac)' : 'var(--br)';
+    }
+  }
+
+  function presionar(n){
+    if(pinVal.length >= 4) return;
+    pinVal += n;
+    actualizarDots();
+    if(pinVal.length === 4){
+      if(pinVal === PIN_CORRECTO){
+        cerrarPin();
+        abrirRep();
+      } else {
+        document.getElementById('pinErr').textContent = 'PIN incorrecto, intentá de nuevo';
+        setTimeout(function(){
+          pinVal = '';
+          actualizarDots();
+          document.getElementById('pinErr').textContent = '';
+        }, 900);
+      }
+    }
+  }
+
+  // Botones 1-9
+  [1,2,3,4,5,6,7,8,9].forEach(function(n){
+    var btn = document.createElement('button');
+    btn.textContent = n;
+    btn.style.cssText = 'padding:14px;font-size:20px;font-weight:700;border-radius:10px;border:1.5px solid var(--br);background:#fafafa;cursor:pointer;font-family:Inter,sans-serif';
+    btn.addEventListener('click', function(){ presionar(String(n)); });
+    grid.appendChild(btn);
+  });
+  // Fila final: vacío, 0, borrar
+  var empty = document.createElement('div');
+  grid.appendChild(empty);
+
+  var btn0 = document.createElement('button');
+  btn0.textContent = '0';
+  btn0.style.cssText = 'padding:14px;font-size:20px;font-weight:700;border-radius:10px;border:1.5px solid var(--br);background:#fafafa;cursor:pointer;font-family:Inter,sans-serif';
+  btn0.addEventListener('click', function(){ presionar('0'); });
+  grid.appendChild(btn0);
+
+  var btnDel = document.createElement('button');
+  btnDel.textContent = '⌫';
+  btnDel.style.cssText = 'padding:14px;font-size:18px;border-radius:10px;border:1.5px solid var(--br);background:#fafafa;cursor:pointer;font-family:Inter,sans-serif';
+  btnDel.addEventListener('click', function(){
+    if(pinVal.length > 0){ pinVal = pinVal.slice(0,-1); actualizarDots(); }
+  });
+  grid.appendChild(btnDel);
+}
+
+function cerrarPin(){
+  var o = document.getElementById('pinOverlay');
+  if(o) o.remove();
+}
+
+function abrirRep(){
+  document.getElementById('repScreen').style.display='block';
+  var sects=new Set(PEDIDOS.map(function(p){return p.sector;}));
+  var fS=document.getElementById('fSector');
+  fS.innerHTML='<option value="">Todos los sectores</option>';
+  Array.from(sects).sort().forEach(function(s){fS.innerHTML+='<option>'+s+'</option>';});
+  var pers={}; PEDIDOS.forEach(function(p){pers[p.persona.leg]=p.persona;});
+  var fP=document.getElementById('fPersona');
+  fP.innerHTML='<option value="">Todo el personal</option>';
+  Object.values(pers).sort(function(a,b){return a.ap>b.ap?1:-1;}).forEach(function(p){
+    fP.innerHTML+='<option value="'+p.leg+'">'+p.ap+', '+p.nom+'</option>';
+  });
+  renderRep();
+}
+
+function cerrarRep(){ document.getElementById('repScreen').style.display='none'; }
+
+function setVista(n){
+  vistaRep=n;
+  ['vb0','vb1','vb2','vb3'].forEach(function(id,i){
+    var el=document.getElementById(id); if(el) el.classList.toggle('on',i===n);
+  });
+  if(n===3) renderStock();
+  else renderRep();
+}
+
+function getFiltered(){
+  var fF=document.getElementById('fFecha').value;
+  var fS=document.getElementById('fSector').value;
+  var fP=document.getElementById('fPersona').value;
+  return PEDIDOS.filter(function(p){
+    if(fF&&p.fecha!==fF)return false;
+    if(fS&&p.sector!==fS)return false;
+    if(fP&&p.persona.leg!==fP)return false;
+    return true;
+  });
+}
+
+function renderRep(){
+  var items=getFiltered();
+  var tot=items.length;
+  var totItm=items.reduce(function(a,p){return a+Object.keys(p.items).length;},0);
+  var pers=new Set(items.map(function(p){return p.persona.leg;})).size;
+  document.getElementById('repKpis').innerHTML=
+    '<div class="kpi"><div class="kv">'+tot+'</div><div class="kl">Pedidos</div></div>'+
+    '<div class="kpi"><div class="kv">'+totItm+'</div><div class="kl">Ítems</div></div>'+
+    '<div class="kpi"><div class="kv">'+pers+'</div><div class="kl">Personas</div></div>';
+  var el=document.getElementById('repBody');
+  if(!PEDIDOS.length){ el.innerHTML='<div class="empty-rep"><div class="ic">📋</div>Sin pedidos registrados aún.</div>'; return; }
+  if(!items.length){ el.innerHTML='<div class="empty-rep"><div class="ic">🔍</div>Sin resultados con los filtros.</div>'; return; }
+
+  if(vistaRep===0){
+    el.innerHTML=items.map(function(p){
+      var rows=Object.keys(p.items).map(function(id){
+        var s=SUMINISTROS.find(function(x){return x.id===id;});
+        return s?'<div class="ped-row"><span>'+s.nom+'</span><span class="ped-qty">×'+p.items[id]+'</span></div>':'';
+      }).join('');
+      return '<div class="ped-card">'+
+        '<div class="ped-hdr">'+
+          '<div><div class="ped-nom">'+p.persona.ap+', '+p.persona.nom+'</div>'+
+            '<div class="ped-sub">📍 '+p.sector+'</div></div>'+
+          '<div class="ped-hora"><div>'+fmtDate(p.fecha)+'</div><div>'+p.hora+'</div></div>'+
+        '</div>'+rows+(p.obs?'<div class="ped-obs">💬 '+p.obs+'</div>':'')+
+      '</div>';
+    }).join('');
+  } else if(vistaRep===1){
+    var res={};
+    items.forEach(function(p){ Object.keys(p.items).forEach(function(id){
+      if(!res[id])res[id]={total:0,pers:[]};
+      res[id].total+=p.items[id];
+      var n=p.persona.ap.split(' ')[0];
+      if(res[id].pers.indexOf(n)<0)res[id].pers.push(n);
+    });});
+    el.innerHTML='<div style="padding:0 16px">'+
+      Object.keys(res).sort(function(a,b){return res[b].total-res[a].total;}).map(function(id){
+        var s=SUMINISTROS.find(function(x){return x.id===id;}); if(!s)return '';
+        return '<div class="ped-card" style="margin:0 0 10px">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'+
+            '<span style="font-size:14px;font-weight:600">'+s.nom+'</span>'+
+            '<span style="font-size:22px;font-weight:800;color:var(--ac)">×'+res[id].total+'</span>'+
+          '</div>'+
+          '<div style="font-size:11px;color:var(--mu)">'+res[id].pers.join(', ')+'</div></div>';
+      }).join('')+'</div>';
+  } else {
+    var byP={};
+    items.forEach(function(p){
+      var k=p.persona.leg;
+      if(!byP[k])byP[k]={persona:p.persona,pedidos:[],total:0};
+      byP[k].pedidos.push(p);
+      byP[k].total+=Object.values(p.items).reduce(function(a,b){return a+b;},0);
+    });
+    el.innerHTML='<div style="padding:0 16px">'+
+      Object.values(byP).sort(function(a,b){return a.persona.ap>b.persona.ap?1:-1;}).map(function(pp){
+        return '<div class="ped-card" style="margin:0 0 10px">'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+
+            '<div><div style="font-size:14px;font-weight:700">'+pp.persona.ap+', '+pp.persona.nom+'</div>'+
+              '<div style="font-size:11px;color:var(--mu)">'+pp.pedidos.length+' pedido'+(pp.pedidos.length>1?'s':'')+'</div></div>'+
+            '<span style="font-size:20px;font-weight:800;color:var(--ac)">'+pp.total+' u.</span>'+
+          '</div>'+
+          pp.pedidos.map(function(p){
+            return '<div style="padding:5px 0;border-top:1px solid var(--bg);font-size:12px;color:var(--mu)">'+
+              fmtDate(p.fecha)+' · 📍 '+p.sector+' · '+Object.keys(p.items).length+' producto'+(Object.keys(p.items).length>1?'s':'')+'</div>';
+          }).join('')+'</div>';
+      }).join('')+'</div>';
+  }
+}
+
+function clearPedidos(){
+  if(!confirm('¿Borrar todos los pedidos registrados?'))return;
+  PEDIDOS=[]; save(); renderRep();
+}
+
+function expExcel(){
+  var items=getFiltered();
+  if(!items.length){alert('Sin pedidos para exportar');return;}
+  var rows=[['Fecha','Hora','Apellido','Nombre','Legajo','Sector','Ítem','Cantidad','Observaciones']];
+  items.forEach(function(p){
+    Object.keys(p.items).forEach(function(id){
+      var s=SUMINISTROS.find(function(x){return x.id===id;});
+      rows.push([fmtDate(p.fecha),p.hora,p.persona.ap,p.persona.nom,p.persona.leg,
+        p.sector,s?s.nom:id,p.items[id],p.obs||'']);
+    });
+  });
+  var wb=XLSX.utils.book_new();
+  var ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:12},{wch:8},{wch:20},{wch:20},{wch:10},{wch:22},{wch:50},{wch:10},{wch:30}];
+  XLSX.utils.book_append_sheet(wb,ws,'Pedidos');
+  var res={};
+  items.forEach(function(p){Object.keys(p.items).forEach(function(id){res[id]=(res[id]||0)+p.items[id];});});
+  var r2=[['Ítem','Total']];
+  Object.keys(res).forEach(function(id){var s=SUMINISTROS.find(function(x){return x.id===id;});r2.push([s?s.nom:id,res[id]]);});
+  var ws2=XLSX.utils.aoa_to_sheet(r2);
+  ws2['!cols']=[{wch:50},{wch:10}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Resumen');
+  XLSX.writeFile(wb,'Suministros_'+new Date().toISOString().split('T')[0]+'.xlsx');
+}
+
+init();
+</script>
+</body>
+</html>
